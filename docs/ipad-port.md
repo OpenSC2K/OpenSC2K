@@ -7,7 +7,11 @@ touch-first UI are deliberately deferred.
 ## Target and signing
 
 - Device used for testing: iPad Air 11-inch (M3), iPadOS 27.2.
-- Apple Developer Team ID: `5NLYCB4UAX` (reused from the wowee iPadOS port).
+- Apple Developer Team ID: set your own in the `iPad` and `iOS Simulator`
+  presets in `game/export_presets.cfg` (`application/app_store_team_id`); it is
+  intentionally left empty in the repository. A free Personal Team in Xcode
+  works for device installs; it cannot use the iCloud app-container capability
+  (see city sync in `docs/ipad-assets.md`).
 - Bundle identifier: `net.22b5.opensc2k` (same as the macOS app; bundle IDs are
   not shared across platforms in a conflicting way).
 - The Mac has full Xcode installed. `xcode-select` still points at the Command
@@ -31,12 +35,16 @@ rustup target add aarch64-apple-ios aarch64-apple-ios-sim
 python3 tools/build_native.py --ios
 ```
 
-`--ios` builds only the five Godot GDExtension crates. The standalone desktop
-binary (`native/app`, X11/Wayland) is not part of the iOS build.
+`--ios` builds the six Godot GDExtension crates (the five game modules plus
+the `ios_input` pointer bridge). The standalone desktop binary (`native/app`,
+X11/Wayland) is not part of the iOS build. Desktop builds also compile
+`ios_input`, as an inert stub whose methods are no-ops: GDScript references
+`IosInput` behind `OS.has_feature("ios")` guards, but the class name must
+resolve at parse time, so desktop packages ship the stub library too.
 
 ## How the iOS build fits together
 
-1. `tools/build_native.py --ios` cross-compiles the five bridge crates for
+1. `tools/build_native.py --ios` cross-compiles the six bridge crates for
    `aarch64-apple-ios` and copies the dylibs into
    `game/bin/opensc2k_<module>/ios/`.
 2. The `.gdextension` files list `ios.debug` and `ios.release` library paths.
@@ -69,7 +77,8 @@ media. The original files are never modified.
 Copy the packs into the app container on the device after the first launch:
 
 ```sh
-tools/install_packs_on_ipad.sh
+xcrun devicectl list devices   # find your iPad's UDID
+tools/install_packs_on_ipad.sh <device-udid>
 ```
 
 The game looks in `<user://>/packs`, which on iOS is `Documents/packs` inside
@@ -113,7 +122,7 @@ The iOS build now includes FluidSynth and an MIT-licensed GM SoundFont:
 ```sh
 python3 tools/build_native.py --ios          # also builds FluidSynth for iOS
 python3 tools/download_ipad_soundfont.py     # FluidR3Mono_GM.sf3, SHA-256 checked
-tools/install_packs_on_ipad.sh               # copies packs and the SoundFont
+tools/install_packs_on_ipad.sh <device-udid> # copies packs and the SoundFont
 ```
 
 `tools/build_fluidsynth.py` cross-compiles the pinned upstream sources with a
@@ -141,7 +150,8 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
     -destination 'generic/platform=iOS Simulator' \
     CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
     -derivedDataPath ../local/sim/derived build
-xcrun simctl boot 2A9BAA34-EE16-4053-A2AE-1DB47CC3BB95
+xcrun simctl list devices available   # find your simulator's UDID
+xcrun simctl boot <simulator-udid>
 xcrun simctl install booted ../local/sim/derived/Build/Products/Debug-iphonesimulator/OpenSC2K-iPadSimulator.app
 xcrun simctl launch booted net.22b5.opensc2k.simulator
 xcrun simctl io booted screenshot /tmp/opensc2k-sim.png
@@ -158,11 +168,12 @@ Then build, install, launch and inspect on the paired iPad:
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
   xcodebuild -project ../local/releases/OpenSC2K-iPad/OpenSC2K-iPad.xcodeproj \
     -scheme OpenSC2K-iPad -configuration Debug \
-    -destination 'id=00008122-001A05EC0CFA401C' build
+    -destination 'id=<device-udid>' build
 
-xcrun devicectl device install app --device 00008122-001A05EC0CFA401C <path-to-app>
-xcrun devicectl device process launch --device 00008122-001A05EC0CFA401C net.22b5.opensc2k
-xcrun devicectl device capture screenshot --device 00008122-001A05EC0CFA401C \
+xcrun devicectl list devices   # find your iPad's UDID
+xcrun devicectl device install app --device <device-udid> <path-to-app>
+xcrun devicectl device process launch --device <device-udid> net.22b5.opensc2k
+xcrun devicectl device capture screenshot --device <device-udid> \
   --destination /tmp/opensc2k-ipad.png
 ```
 
@@ -170,8 +181,8 @@ xcrun devicectl device capture screenshot --device 00008122-001A05EC0CFA401C \
 
 Done:
 
-- iOS export preset and renderer override.
-- iOS entries in all five `.gdextension` files.
+- iOS export presets (`iPad`, `iOS Simulator`) and renderer override.
+- iOS entries in all six `.gdextension` files, including `ios_input`.
 - iOS device and simulator cross-builds of the native extensions. Device
   dylibs link the device compiler-rt for QuickJS; simulator dylibs keep debug
   symbols (`-C strip=none`) because Xcode 27 rejects the 4-byte-aligned
@@ -181,15 +192,29 @@ Done:
 - An `export_ipad.sh` helper that sets `DEVELOPER_DIR` and runs the export.
 - An iOS fallback to bundled original-game packs, plus a script to copy them
   into the project before export.
-- iPad-specific UI rules: no Exit button, no hidden custom mouse cursor.
+- A native UIKit bridge (`native/ios_input`): trackpad hover position (used for
+  the placement preview), two-finger scroll (converted to mouse-wheel events),
+  the iCloud sync folder picker, and suspend-based Exit. On desktop the same
+  crate builds as an inert stub.
+- iPad-specific UI rules: no hidden custom mouse cursor.
+- City sync with a user-selected iCloud Drive folder (document picker plus a
+  JSON hash index); see `docs/ipad-assets.md`. Sync is manual via **Sync
+  Cities**; **Open City** and saving use the local `cities` folder.
+- Full-bleed artwork for every iPad icon size, so iOS applies the only corner
+  mask and no black wedges show on the Home Screen.
 
-Verified on device:
+Verified on device (iPad Air 11-inch M3, iPadOS 27.2, Magic Keyboard/trackpad;
+assets imported from the owner's own Windows-edition game files):
 
 - The signed Xcode project exports, installs and launches on the iPad Air.
-- The main menu shows with live buttons, the original city background, no Exit
-  button, and no Import Assets prompt once packs are in `Documents/packs`.
-- The FluidSynth framework is embedded and signed; the SoundFont is in
-  `Documents/FluidR3Mono_GM.sf3`. Confirm the title music by ear on the device.
+- The main menu shows with live buttons and the original city background, and
+  no Import Assets prompt once packs are in `Documents/packs`.
+- City tools work, including the trackpad placement preview and two-finger
+  scrolling of the map.
+- Cities save and reopen; **Open City** starts in the local `cities` folder.
+- WAV effects and MIDI title music play (embedded FluidSynth framework plus
+  `Documents/FluidR3Mono_GM.sf3`).
+- Exit runs the normal save flow, then suspends the app.
 - Install over the existing app with `devicectl device install app` instead of
   uninstalling first; uninstalling clears the developer-trust record and makes
   iOS ask for approval again.
@@ -197,16 +222,14 @@ Verified on device:
 Not yet done (ordered by priority):
 
 1. A proper iOS asset import flow. `FileDialog.ACCESS_FILESYSTEM` is
-   desktop-only; for now packs are copied in with `install_packs_on_ipad.sh`.
-2. UI: fixed 1280x800 whole-pixel scaling, dense 32 px toolbar buttons, a
-   custom hidden mouse cursor, and an Exit button need iPad-specific rules.
-   Safe-area insets are not applied yet.
-5. Input: Godot's iOS backend reports touch events and emulates mouse events
-   from them. Raw trackpad pointer support in Godot is incomplete, so confirm
-   pointer motion and right-click behaviour on the device before planning any
-   touch gestures. The custom binding system accepts only `InputEventKey` and
-   `InputEventMouse*` and will need a touch path later.
-6. Mods, script storage, clipboard and "Open Mods Folder" assume desktop paths
+   desktop-only; packs are copied in with the Files app or
+   `install_packs_on_ipad.sh`.
+2. UI: fixed 1280x800 whole-pixel scaling, dense 32 px toolbar buttons, and
+   safe-area insets need iPad-specific rules.
+3. Input: touch gestures and a touch-first UI are deferred (the prototype
+   targets Magic Keyboard/trackpad). The custom binding system accepts only
+   `InputEventKey` and `InputEventMouse*` and will need a touch path later.
+4. Mods, script storage, clipboard and "Open Mods Folder" assume desktop paths
    and a shell `open` command; review before a release build.
 
 ## Known constraints

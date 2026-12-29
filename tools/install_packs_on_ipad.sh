@@ -6,7 +6,12 @@
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-DEVICE=${1:-00008122-001A05EC0CFA401C}
+DEVICE=${1:-}
+if [ -z "$DEVICE" ]; then
+	echo "Usage: $0 <device-udid> [source-directory]" >&2
+	echo "List paired devices with: xcrun devicectl list devices" >&2
+	exit 1
+fi
 SOURCE=${2:-"$ROOT/game/bundled_packs"}
 DEVELOPER_DIR=${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}
 

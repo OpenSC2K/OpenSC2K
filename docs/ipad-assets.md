@@ -148,10 +148,13 @@ edit the same city on both devices at once: there is no merge, and the last
 copied file wins. Recent autosaves live in the OS temporary folder and are not
 synced.
 
-Automatic iCloud sync needs a paid Apple Developer Program team. The current
-prototype is signed with a personal team, which Apple does not allow to use the
-iCloud capability, so manual copy (or the `devicectl` script) is the supported
-path for now.
+The iCloud app-container capability needs a paid Apple Developer Program team;
+the prototype is signed with a personal team, so it cannot use that capability.
+The document-picker folder above needs no entitlement and works with a personal
+team. Sync is manual: run **Sync Cities** on the iPad before and after a session.
+The game itself always reads and saves the local `cities` folder (that is also
+where **Open City** starts), so a city changed on the iPad is only in iCloud
+after a sync.
 
 ## Notes for the PR
 
@@ -160,8 +163,9 @@ path for now.
 - The iPad export preset sets `UIFileSharingEnabled` and
   `LSSupportsOpeningDocumentsInPlace`, which is what makes the app visible in
   the iPad Files app and Finder's file-sharing view.
-- The in-game `FileDialog` uses `ACCESS_FILESYSTEM` and is not usable on
-  iPadOS. This manual Files-app copy is the prototype's asset import path; a
-  proper `UIDocumentPicker` bridge is a later task.
+- The in-game asset `FileDialog` uses `ACCESS_FILESYSTEM` and is not usable on
+  iPadOS. This manual Files-app copy is the prototype's asset import path. A
+  `UIDocumentPicker` bridge exists for choosing the iCloud sync folder, but not
+  yet for importing packs.
 - See [docs/ipad-port.md](ipad-port.md) for the build, export, and device
   installation steps.

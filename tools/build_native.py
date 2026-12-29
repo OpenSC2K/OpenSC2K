@@ -4,8 +4,8 @@
 With no options, build the library for this computer. Use --package to build
 the library that a desktop package needs on this platform: a universal library
 on macOS, and the library of this architecture (x86_64 or arm64) on Windows
-and Linux. Use --ios to build the five Godot extensions and FluidSynth for an
-iPad or iPhone; the standalone desktop binary is not part of that build.
+and Linux. Use --ios to build the Godot extensions and FluidSynth for an iPad
+or iPhone; the standalone desktop binary is not part of that build.
 
 The audio library loads FluidSynth at run time. This also builds the FluidSynth
 shared library (tools/build_fluidsynth.py, which needs CMake). Without it, no
@@ -25,13 +25,17 @@ ROOT = Path(__file__).resolve().parents[1]
 # one Cargo workspace holds every crate, so they share dependencies and build in parallel
 WORKSPACE = ROOT / 'native'
 TARGET = WORKSPACE / 'target'
-MODULES = ('simulation', 'rendering', 'formats', 'audio', 'scripting', 'ios_input')
+MODULES = ('simulation', 'rendering', 'formats', 'audio', 'scripting')
+# The iPad pointer bridge. Desktop builds ship it as an inert stub: GDScript
+# references IosInput behind OS.has_feature("ios") guards, but the class name
+# must still resolve at parse time, so the extension library must be present.
+IOS_MODULE = 'ios_input'
 MACOS_TARGETS = ('aarch64-apple-darwin', 'x86_64-apple-darwin')
 # iOS extensions are loaded by Godot as dylibs. The Apple embedded exporter turns
 # them into signed frameworks when it creates the Xcode project.
 IOS_TARGET = 'aarch64-apple-ios'
 IOS_SIMULATOR_TARGET = 'aarch64-apple-ios-sim'
-IOS_PACKAGES = tuple(f'opensc2k_{module}' for module in MODULES)
+IOS_PACKAGES = tuple(f'opensc2k_{module}' for module in (*MODULES, IOS_MODULE))
 # the Windows and Linux folders that desktop packages include, and their Rust targets.
 # An explicit target stops an emulated x86_64 toolchain from building the wrong library
 PACKAGE_TARGETS = {
@@ -127,10 +131,10 @@ def _install(built, target):
 
 
 def build(profile='release', quiet=False):
-    """Build the host libraries. Cargo skips unchanged sources."""
+    """Build the host libraries, including the inert desktop stub of the iPad bridge."""
     _cargo(['build', *(['--release'] if profile == 'release' else [])], quiet)
     targets = []
-    for module in MODULES:
+    for module in (*MODULES, IOS_MODULE):
         built = TARGET / profile / library_name(module)
         target = ROOT / 'game/bin' / f'opensc2k_{module}' / host_folder() / library_name(module)
         targets.append(_install(built, target))
@@ -150,6 +154,13 @@ def build_package(quiet=False):
             universal.parent.mkdir(parents=True, exist_ok=True)
             subprocess.run(['lipo', '-create', *slices, '-output', str(universal)], check=True)
             targets.append(_install(universal, ROOT / 'game/bin' / f'opensc2k_{module}' / 'macos' / library_name(module)))
+        # inert desktop stub; build_desktop_release.py ships it with the packages
+        bridge = TARGET / 'universal' / 'libopensc2k_ios_input.dylib'
+        bridge.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(['lipo', '-create',
+                        *[str(TARGET / triple / 'release' / 'libopensc2k_ios_input.dylib') for triple in MACOS_TARGETS],
+                        '-output', str(bridge)], check=True)
+        targets.append(_install(bridge, ROOT / 'game/bin' / f'opensc2k_{IOS_MODULE}' / 'macos' / 'libopensc2k_ios_input.dylib'))
         return targets + build_fluidsynth.build(quiet=quiet)
     if host_folder() not in PACKAGE_TARGETS:
         raise OSError(f'desktop packages do not include {host_folder()}')
@@ -160,6 +171,9 @@ def build_package(quiet=False):
     for module in MODULES:
         built = TARGET / triple / 'release' / library_name(module)
         targets.append(_install(built, ROOT / 'game/bin' / f'opensc2k_{module}' / host_folder() / library_name(module)))
+    # inert desktop stub; build_desktop_release.py ships it with the packages
+    bridge = TARGET / triple / 'release' / library_name(IOS_MODULE)
+    targets.append(_install(bridge, ROOT / 'game/bin' / f'opensc2k_{IOS_MODULE}' / host_folder() / library_name(IOS_MODULE)))
     return targets + build_fluidsynth.build(quiet=quiet)
 
 
@@ -177,7 +191,7 @@ def build_ios(quiet=False, simulator=False):
         folder = 'ios-simulator' if triple == IOS_SIMULATOR_TARGET else 'ios'
         _cargo_packages(['--release', f'--target={triple}'], IOS_PACKAGES, quiet,
                         _apple_sdk_environment(triple, sdk))
-        for module in MODULES:
+        for module in (*MODULES, IOS_MODULE):
             name = f'libopensc2k_{module}.dylib'
             built = TARGET / triple / 'release' / name
             target = ROOT / 'game/bin' / f'opensc2k_{module}' / folder / name

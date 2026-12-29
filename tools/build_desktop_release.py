@@ -50,7 +50,7 @@ def write_zip(package, folder, name, *directories):
 
 
 # Native libraries are independent extensions with the same platform layout.
-NATIVE_MODULES = ('simulation', 'rendering', 'formats', 'audio', 'scripting')
+NATIVE_MODULES = ('simulation', 'rendering', 'formats', 'audio', 'scripting', 'ios_input')
 NATIVE_PLATFORMS = {
     'windows-x64': ('windows-x86_64', 'opensc2k_{}.dll', 'opensc2k_{}.dll'),
     'windows-arm64': ('windows-arm64', 'opensc2k_{}.dll', 'opensc2k_{}.dll'),
