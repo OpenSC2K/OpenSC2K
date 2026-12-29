@@ -1282,6 +1282,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "opensc2k_ios_input"
+version = "0.1.0"
+dependencies = [
+ "cc",
+ "godot",
+]
+
+[[package]]
 name = "opensc2k_rendering"
 version = "0.1.0"
 dependencies = [

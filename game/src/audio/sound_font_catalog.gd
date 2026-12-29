@@ -29,7 +29,14 @@ const BUNDLED_SOUND_SET := "FluidR3Mono_GM.sf3"
 
 ## The sound set of this operating system, or an empty string when it has none.
 static func system_path() -> String:
-	return NativeSoundFonts.first_existing(sound_set_paths(OS.get_name(), OS.get_executable_path().get_base_dir()))
+	# iPadOS has no system GM set. The native catalog looks for the bundled
+	# FluidR3 Mono file in the writable app folder.
+	var folder := OS.get_executable_path().get_base_dir()
+
+	if OS.has_feature("ios"):
+		folder = AppPaths.root()
+
+	return NativeSoundFonts.first_existing(sound_set_paths(OS.get_name(), folder))
 
 
 ## The sound sets to try on an operating system, in order.

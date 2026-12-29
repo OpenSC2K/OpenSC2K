@@ -34,10 +34,16 @@ window/size/window_height_override=800
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[input_devices/pointing]
+
+emulate_mouse_from_touch=true
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.macos="mobile"
+renderer/rendering_method.ios="mobile"
+renderer/rendering_method.ios.simulator="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 rendering_device/driver.macos="metal"
 rendering_device/fallback_to_opengl3=true

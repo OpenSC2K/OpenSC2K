@@ -33,7 +33,12 @@ func open_city_dialog() -> void:
 
 	var city_directory := AppPaths.path("cities")
 
-	if DirAccess.dir_exists_absolute(city_directory):
+	if OS.has_feature("ios"):
+		# Start inside the app sandbox instead of showing /var/mobile/...
+		DirAccess.make_dir_recursive_absolute(city_directory)
+		app.city_dialogs.city_open_dialog.access = FileDialog.ACCESS_USERDATA
+		app.city_dialogs.city_open_dialog.current_dir = "user://cities"
+	elif DirAccess.dir_exists_absolute(city_directory):
 		app.city_dialogs.city_open_dialog.current_dir = city_directory
 	elif DirAccess.dir_exists_absolute(app.asset_state.reference_root.path_join("CITIES")):
 		app.city_dialogs.city_open_dialog.current_dir = app.asset_state.reference_root.path_join("CITIES")
@@ -46,6 +51,8 @@ func open_scenario_dialog() -> void:
 		return
 
 	var scenario_directory := AppPaths.path("scenarios")
+
+	app.city_dialogs.city_open_dialog.access = FileDialog.ACCESS_FILESYSTEM
 
 	if DirAccess.dir_exists_absolute(scenario_directory):
 		app.city_dialogs.city_open_dialog.current_dir = scenario_directory
@@ -197,7 +204,13 @@ func open_save_dialog() -> void:
 
 	var save_directory := AppPaths.path("cities")
 	DirAccess.make_dir_recursive_absolute(save_directory)
-	app.city_dialogs.city_save_dialog.current_dir = save_directory
+
+	if OS.has_feature("ios"):
+		app.city_dialogs.city_save_dialog.access = FileDialog.ACCESS_USERDATA
+		app.city_dialogs.city_save_dialog.current_dir = "user://cities"
+	else:
+		app.city_dialogs.city_save_dialog.access = FileDialog.ACCESS_FILESYSTEM
+		app.city_dialogs.city_save_dialog.current_dir = save_directory
 	var save_name := document_state.current_document.source_path.get_file().get_basename()
 
 	if save_name.is_empty() and app.document_state.city != null:
@@ -284,6 +297,11 @@ func _perform_city_exit(action: String, path := "") -> void:
 		"load_city":
 			_load_city_in_background(path)
 		"quit":
+			# get_tree().quit() is a no-op on iPadOS; end the process through
+			# the native bridge after the normal save flow has completed.
+			if OS.has_feature("ios"):
+				IosInput.quit()
+
 			app.get_tree().quit()
 
 

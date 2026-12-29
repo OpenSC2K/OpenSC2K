@@ -102,6 +102,7 @@ var autosave: ApplicationAutosave = ApplicationAutosave.new(self)
 var scripting: ApplicationScripting = ApplicationScripting.new(self)
 # the local port where other programs, such as an LLM agent, play the game
 var remote_api: ApplicationRemoteApi = ApplicationRemoteApi.new(self)
+var _ios_scroll_accum := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -115,6 +116,10 @@ func _ready() -> void:
 	add_child(hover_focus)
 	hover_focus.attach(get_window())
 	get_tree().auto_accept_quit = false
+
+	if OS.has_feature("ios"):
+		IosInput.attach()
+
 	console_window = ConsoleWindow.new()
 	console_window.toggle_shortcut = controls.is_console_shortcut
 	add_child(console_window)
@@ -182,6 +187,26 @@ func _process(delta: float) -> void:
 	autosave.process(delta)
 	scripting.process(delta)
 	remote_api.process()
+
+	if OS.has_feature("ios"):
+		_ios_scroll_accum += IosInput.take_scroll()
+
+		if absf(_ios_scroll_accum.y) >= 32.0:
+			var wheel := InputEventMouseButton.new()
+			wheel.button_index = MOUSE_BUTTON_WHEEL_UP if _ios_scroll_accum.y < 0.0 else MOUSE_BUTTON_WHEEL_DOWN
+			var pointer := IosInput.pointer_position()
+			var window_size := DisplayServer.window_get_size()
+
+			if window_size.x > 0:
+				var scale_factor := get_viewport().get_visible_rect().size.x / float(window_size.x)
+				pointer *= scale_factor * DisplayServer.screen_get_scale()
+
+			wheel.position = pointer
+			wheel.factor = 1.0
+			Input.parse_input_event(wheel)
+			_ios_scroll_accum.y = 0.0
+
+		_ios_scroll_accum.x = 0.0
 
 
 func _input(event: InputEvent) -> void:

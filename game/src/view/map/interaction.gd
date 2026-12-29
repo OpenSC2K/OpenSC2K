@@ -34,6 +34,15 @@ func _gui_input(event: InputEvent) -> void:
 		_handle_mouse_button(event)
 	elif event is InputEventMouseMotion:
 		_handle_mouse_motion(event)
+	elif event is InputEventScreenDrag and OS.has_feature("ios"):
+		# iPadOS does not always deliver raw trackpad hover motion. A drag
+		# still carries a position, so use it to keep the placement preview
+		# under the pointer while the button is held.
+		var motion := InputEventMouseMotion.new()
+		motion.position = event.position
+		motion.global_position = event.global_position
+		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+		_handle_mouse_motion(motion)
 
 
 func _input(event: InputEvent) -> void:
@@ -86,6 +95,30 @@ func update_modifiers(event: InputEvent) -> bool:
 
 
 func _process(delta: float) -> void:
+	if OS.has_feature("ios"):
+		# Godot does not deliver raw trackpad hover on iPadOS. The native
+		# bridge reads UIKit hover events; fall back to Godot's cached pointer.
+		var pointer := IosInput.pointer_position()
+
+		if pointer.x < 0.0:
+			pointer = map.get_local_mouse_position()
+		else:
+			# UIKit reports points in window coordinates; Godot's stretched
+			# viewport can be larger. Convert before subtracting the map origin.
+			var window_size := DisplayServer.window_get_size()
+			if window_size.x > 0:
+				# UIKit points -> window pixels -> stretched viewport units.
+				var scale_factor := map.get_viewport().get_visible_rect().size.x / float(window_size.x)
+				pointer *= scale_factor * DisplayServer.screen_get_scale()
+			pointer -= map.global_position
+
+		if map.get_rect().has_point(pointer):
+			var pointer_tile := map.camera._tile_at(pointer)
+
+			if pointer_tile != map.hover_tile:
+				map.hover_tile = pointer_tile
+				map.queue_redraw()
+
 	if not map.continuous_placement or map.brush_box_selection or not map.edit_enabled or map.selection_start.x < 0:
 		_brush_elapsed = 0.0
 

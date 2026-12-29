@@ -77,6 +77,7 @@ jobs:
             game/bin/opensc2k_formats/${{ matrix.platform }}/*
             game/bin/opensc2k_audio/${{ matrix.platform }}/*
             game/bin/opensc2k_scripting/${{ matrix.platform }}/*
+            game/bin/opensc2k_ios_input/${{ matrix.platform }}/*
           if-no-files-found: error
           retention-days: 1
 

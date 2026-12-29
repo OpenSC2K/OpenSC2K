@@ -1,0 +1,22 @@
+[configuration]
+
+entry_symbol = "opensc2k_ios_input_init"
+compatibility_minimum = 4.7
+reloadable = false
+
+[libraries]
+
+macos.debug = "res://bin/opensc2k_ios_input/macos/libopensc2k_ios_input.dylib"
+macos.release = "res://bin/opensc2k_ios_input/macos/libopensc2k_ios_input.dylib"
+linux.debug.x86_64 = "res://bin/opensc2k_ios_input/linux-x86_64/libopensc2k_ios_input.so"
+linux.release.x86_64 = "res://bin/opensc2k_ios_input/linux-x86_64/libopensc2k_ios_input.so"
+linux.debug.arm64 = "res://bin/opensc2k_ios_input/linux-arm64/libopensc2k_ios_input.so"
+linux.release.arm64 = "res://bin/opensc2k_ios_input/linux-arm64/libopensc2k_ios_input.so"
+windows.debug.x86_64 = "res://bin/opensc2k_ios_input/windows-x86_64/opensc2k_ios_input.dll"
+windows.release.x86_64 = "res://bin/opensc2k_ios_input/windows-x86_64/opensc2k_ios_input.dll"
+windows.debug.arm64 = "res://bin/opensc2k_ios_input/windows-arm64/opensc2k_ios_input.dll"
+windows.release.arm64 = "res://bin/opensc2k_ios_input/windows-arm64/opensc2k_ios_input.dll"
+ios.debug = "res://bin/opensc2k_ios_input/ios/libopensc2k_ios_input.dylib"
+ios.release = "res://bin/opensc2k_ios_input/ios/libopensc2k_ios_input.dylib"
+ios.debug.simulator = "res://bin/opensc2k_ios_input/ios-simulator/libopensc2k_ios_input.dylib"
+ios.release.simulator = "res://bin/opensc2k_ios_input/ios-simulator/libopensc2k_ios_input.dylib"

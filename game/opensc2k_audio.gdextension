@@ -8,6 +8,10 @@ reloadable = false
 
 macos.debug = "res://bin/opensc2k_audio/macos/libopensc2k_audio.dylib"
 macos.release = "res://bin/opensc2k_audio/macos/libopensc2k_audio.dylib"
+ios.debug = "res://bin/opensc2k_audio/ios/libopensc2k_audio.dylib"
+ios.release = "res://bin/opensc2k_audio/ios/libopensc2k_audio.dylib"
+ios.debug.simulator = "res://bin/opensc2k_audio/ios-simulator/libopensc2k_audio.dylib"
+ios.release.simulator = "res://bin/opensc2k_audio/ios-simulator/libopensc2k_audio.dylib"
 linux.debug.x86_64 = "res://bin/opensc2k_audio/linux-x86_64/libopensc2k_audio.so"
 linux.release.x86_64 = "res://bin/opensc2k_audio/linux-x86_64/libopensc2k_audio.so"
 linux.debug.arm64 = "res://bin/opensc2k_audio/linux-arm64/libopensc2k_audio.so"
@@ -24,6 +28,10 @@ windows.release.arm64 = "res://bin/opensc2k_audio/windows-arm64/opensc2k_audio.d
 
 macos.debug = { "res://bin/opensc2k_audio/macos/libfluidsynth.3.dylib": "" }
 macos.release = { "res://bin/opensc2k_audio/macos/libfluidsynth.3.dylib": "" }
+ios.debug = { "res://bin/opensc2k_audio/ios/libfluidsynth.3.dylib": "" }
+ios.release = { "res://bin/opensc2k_audio/ios/libfluidsynth.3.dylib": "" }
+ios.debug.simulator = { "res://bin/opensc2k_audio/ios-simulator/libfluidsynth.3.dylib": "" }
+ios.release.simulator = { "res://bin/opensc2k_audio/ios-simulator/libfluidsynth.3.dylib": "" }
 linux.debug.x86_64 = { "res://bin/opensc2k_audio/linux-x86_64/libfluidsynth.so.3": "" }
 linux.release.x86_64 = { "res://bin/opensc2k_audio/linux-x86_64/libfluidsynth.so.3": "" }
 linux.debug.arm64 = { "res://bin/opensc2k_audio/linux-arm64/libfluidsynth.so.3": "" }

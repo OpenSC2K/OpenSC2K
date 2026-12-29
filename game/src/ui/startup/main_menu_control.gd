@@ -49,6 +49,7 @@ func _ready() -> void:
 	for index in BUTTON_LABELS.size():
 		var button_name: String = BUTTON_LABELS[index].replace(" ", "")
 		var button: Button = content.get_node(button_name)
+
 		button.pressed.connect(button_clicked.emit)
 		button.pressed.connect(_emit_action.bind(index))
 
@@ -59,6 +60,23 @@ func _ready() -> void:
 			continue_button = button
 		elif index == 1:
 			new_city_button = button
+
+	var sync_button := Button.new()
+	sync_button.text = "Sync Cities"
+	sync_button.pressed.connect(func() -> void:
+		var result := CitySync.sync()
+		sync_button.text = "Sync: %d up, %d down, %d conflicts" % [
+			result.pushed, result.pulled, result.conflicts]
+		if not result.error.is_empty():
+			sync_button.text = result.error
+	)
+	content.add_child(sync_button)
+
+	if OS.has_feature("ios"):
+		var pick_button := Button.new()
+		pick_button.text = "Choose iCloud Sync Folder"
+		pick_button.pressed.connect(func() -> void: IosInput.pick_sync_folder())
+		content.add_child(pick_button)
 
 
 func _process(delta: float) -> void:
