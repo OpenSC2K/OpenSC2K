@@ -1,8 +1,8 @@
-# iPadOS port (prototype)
+# iPadOS port
 
-This document tracks the work to run OpenSC2K on an iPad. The first prototype
-targets an iPad Air with a Magic Keyboard and trackpad. Touch gestures and a
-touch-first UI are deliberately deferred.
+This document tracks the work to run OpenSC2K on an iPad. The port targets an
+iPad Air with a Magic Keyboard and trackpad. Touch gestures and a touch-first
+UI are deliberately deferred.
 
 ## Target and signing
 
@@ -62,7 +62,7 @@ See [docs/ipad-assets.md](ipad-assets.md) for the full user-facing steps to
 prepare packs on a Mac and copy them to the iPad.
 
 The iPad has no mounted game folder and the game's file dialogs use the
-desktop filesystem, so the prototype carries imported packs inside the app:
+desktop filesystem, so the port carries imported packs inside the app:
 
 ```sh
 # from the repository root; the source folder is the user's own game files
@@ -132,8 +132,23 @@ for it there. `SoundFontCatalog.system_path()` uses the bundled FluidR3 Mono
 file in the app's Documents folder, since iOS has no system GM sound set.
 
 FluidSynth is LGPL-2.1-or-later. On desktop it is a replaceable dylib; on iOS
-it is an embedded framework, so replacing it requires a new build. Review that
-difference before a release.
+it is an embedded framework, so replacing it requires a rebuild followed by
+re-signing. This matches how other iOS projects ship it: FluidSynth upstream
+now publishes official iOS builds (`contrib/ios_build.sh` builds a dynamic
+framework), wrappers such as `fluidsynth-kmp` ship it as an embedded
+XCFramework, and App Store apps (for example the game Ginst and Tunebook for
+iPad) link it with a pointer to the upstream source.
+
+The FluidSynth licensing FAQ asks iOS distributors to release FluidSynth
+changes under the LGPL and to release the rest of the app as source (or
+linkable objects) so users can relink against a different FluidSynth; it also
+notes the App Store mechanism itself is questionable under the LGPL, which
+several copyright holders have said they will not actively complain about when
+those conditions are met. OpenSC2K is fully open source, so the relink
+condition is met by rebuilding from source, though the framework is still a
+separate library rather than statically linked. This port is distributed by
+sideloading (Xcode personal team), not the App Store. Review the difference
+before any App Store release.
 
 ## Simulator path (no device registration needed)
 
@@ -226,7 +241,7 @@ Not yet done (ordered by priority):
    `install_packs_on_ipad.sh`.
 2. UI: fixed 1280x800 whole-pixel scaling, dense 32 px toolbar buttons, and
    safe-area insets need iPad-specific rules.
-3. Input: touch gestures and a touch-first UI are deferred (the prototype
+3. Input: touch gestures and a touch-first UI are deferred (the port
    targets Magic Keyboard/trackpad). The custom binding system accepts only
    `InputEventKey` and `InputEventMouse*` and will need a touch path later.
 4. Mods, script storage, clipboard and "Open Mods Folder" assume desktop paths

@@ -1,7 +1,7 @@
 # Installing original game assets on iPadOS
 
 OpenSC2K does not include SimCity 2000 assets. You must supply your own copy of
-the game. This guide describes the tested iPad prototype workflow: prepare the
+the game. This guide describes the tested iPad workflow: prepare the
 media packs on a Mac, then copy them into the iPad app's shared `Documents`
 folder.
 
@@ -149,7 +149,7 @@ copied file wins. Recent autosaves live in the OS temporary folder and are not
 synced.
 
 The iCloud app-container capability needs a paid Apple Developer Program team;
-the prototype is signed with a personal team, so it cannot use that capability.
+the port is signed with a personal team, so it cannot use that capability.
 The document-picker folder above needs no entitlement and works with a personal
 team. Sync is manual: run **Sync Cities** on the iPad before and after a session.
 The game itself always reads and saves the local `cities` folder (that is also
@@ -164,7 +164,7 @@ after a sync.
   `LSSupportsOpeningDocumentsInPlace`, which is what makes the app visible in
   the iPad Files app and Finder's file-sharing view.
 - The in-game asset `FileDialog` uses `ACCESS_FILESYSTEM` and is not usable on
-  iPadOS. This manual Files-app copy is the prototype's asset import path. A
+  iPadOS. This manual Files-app copy is the port's asset import path. A
   `UIDocumentPicker` bridge exists for choosing the iCloud sync folder, but not
   yet for importing packs.
 - See [docs/ipad-port.md](ipad-port.md) for the build, export, and device

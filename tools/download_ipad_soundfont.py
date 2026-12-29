@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download the MIT FluidR3 Mono GM SoundFont for the iPad prototype.
+"""Download the MIT FluidR3 Mono GM SoundFont for the iPad port.
 
 The file is kept beside the imported packs in game/bundled_packs, which is
 git-ignored. tools/install_packs_on_ipad.sh copies it into the app container.

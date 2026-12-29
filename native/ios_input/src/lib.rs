@@ -88,7 +88,7 @@ impl IosInput {
     }
 
     /// End the process. iPadOS has no public API to ask the system to close an
-    /// app; the prototype calls exit after the normal save flow completes.
+    /// app; the port calls exit after the normal save flow completes.
     #[func]
     fn quit() {
         #[cfg(target_os = "ios")]

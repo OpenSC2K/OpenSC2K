@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Copy locally imported original-game packs into the Godot project.
 
-The iOS prototype has no way to point the game at a mounted game folder, so the
+The iOS port has no way to point the game at a mounted game folder, so the
 four imported packs are bundled as resources. This script copies the output of
 tools/export_original_packs.gd (normally ext/) into game/bundled_packs/, which
 is git-ignored because it contains copyrighted original media.
